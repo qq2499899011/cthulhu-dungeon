@@ -1,0 +1,362 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #000;
+    overflow: hidden;
+    font-family: 'Noto Serif SC', 'Cinzel', serif;
+    color: #c8b88a;
+    user-select: none;
+}
+
+#game-container {
+    width: 100vw;
+    height: 100vh;
+    position: relative;
+}
+
+#game-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+/* ---------- Overlays ---------- */
+
+#san-overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    z-index: 10;
+    transition: box-shadow 1s, background 1s;
+}
+
+#damage-overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(180, 0, 0, 0.35);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+    z-index: 11;
+}
+
+/* ---------- HUD ---------- */
+
+#hud {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    pointer-events: none;
+    z-index: 20;
+}
+
+#stats-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+#level-display {
+    font-size: 14px;
+    color: #aa9960;
+    letter-spacing: 2px;
+    margin-bottom: 2px;
+    text-shadow: 0 0 6px rgba(170, 153, 96, 0.4);
+}
+
+.stat-bar {
+    width: 220px;
+    height: 22px;
+    background: rgba(0, 0, 0, 0.75);
+    border: 1px solid #444;
+    border-radius: 2px;
+    position: relative;
+    overflow: hidden;
+}
+
+.bar-fill {
+    height: 100%;
+    transition: width 0.4s ease;
+}
+
+.hp-fill {
+    background: linear-gradient(to right, #6b0000, #c00);
+    width: 100%;
+}
+
+.san-fill {
+    background: linear-gradient(to right, #1a0a3e, #7b2fbe);
+    width: 100%;
+}
+
+.bar-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 11px;
+    color: #ddd;
+    text-shadow: 1px 1px 2px #000;
+    letter-spacing: 1px;
+}
+
+#minimap-container {
+    pointer-events: none;
+}
+
+#minimap-canvas {
+    background: rgba(0, 0, 0, 0.75);
+    border: 1px solid #444;
+    border-radius: 2px;
+}
+
+/* ---------- Message Log ---------- */
+
+#message-log {
+    position: absolute;
+    bottom: 70px;
+    left: 20px;
+    width: 420px;
+    max-height: 140px;
+    overflow-y: auto;
+    background: rgba(0, 0, 0, 0.55);
+    border: 1px solid #333;
+    border-radius: 2px;
+    padding: 8px 12px;
+    font-size: 13px;
+    line-height: 1.6;
+    pointer-events: none;
+    z-index: 20;
+}
+
+#message-log .msg-line {
+    opacity: 0;
+    animation: fadeInMsg 0.3s forwards;
+}
+
+@keyframes fadeInMsg {
+    to { opacity: 1; }
+}
+
+/* ---------- Combat UI ---------- */
+
+#combat-ui {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: rgba(0, 0, 0, 0.35);
+    z-index: 30;
+}
+
+#enemy-display {
+    text-align: center;
+    padding: 30px 20px 10px;
+}
+
+#enemy-name {
+    font-family: 'Cinzel', serif;
+    font-size: 28px;
+    color: #c44;
+    text-shadow: 0 0 15px rgba(200, 60, 60, 0.6);
+    letter-spacing: 4px;
+    margin-bottom: 8px;
+}
+
+.enemy-bar {
+    width: 260px;
+    margin: 0 auto 8px;
+}
+
+.enemy-hp-fill {
+    background: linear-gradient(to right, #553, #a44);
+    width: 100%;
+}
+
+#enemy-desc {
+    font-size: 13px;
+    color: #888;
+    font-style: italic;
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+#combat-bottom {
+    padding: 0 20px 20px;
+}
+
+#combat-log {
+    height: 110px;
+    overflow-y: auto;
+    background: rgba(0, 0, 0, 0.5);
+    border: 1px solid #333;
+    border-radius: 2px;
+    padding: 8px 12px;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 12px;
+}
+
+#combat-actions {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    pointer-events: auto;
+}
+
+.combat-btn {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 17px;
+    padding: 10px 32px;
+    background: rgba(25, 12, 5, 0.85);
+    border: 1px solid #7a5a20;
+    color: #c8b88a;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: all 0.2s;
+    letter-spacing: 2px;
+}
+
+.combat-btn:hover {
+    background: rgba(60, 30, 10, 0.95);
+    border-color: #c8a000;
+    box-shadow: 0 0 12px rgba(200, 160, 0, 0.25);
+}
+
+.combat-btn:active {
+    transform: scale(0.96);
+}
+
+.combat-btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+    border-color: #444;
+}
+
+/* ---------- Title Screen ---------- */
+
+#title-screen {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: radial-gradient(ellipse at center, #080818 0%, #000 70%);
+    z-index: 100;
+}
+
+#title-content {
+    text-align: center;
+}
+
+#title-screen h1 {
+    font-family: 'Cinzel', serif;
+    font-size: 68px;
+    color: #7b2fbe;
+    text-shadow: 0 0 25px rgba(123, 47, 190, 0.7), 0 0 60px rgba(60, 0, 100, 0.4);
+    margin-bottom: 6px;
+    letter-spacing: 12px;
+    animation: titleGlow 4s ease-in-out infinite;
+}
+
+@keyframes titleGlow {
+    0%, 100% { text-shadow: 0 0 25px rgba(123,47,190,0.7), 0 0 60px rgba(60,0,100,0.4); }
+    50% { text-shadow: 0 0 35px rgba(123,47,190,0.9), 0 0 80px rgba(60,0,100,0.6); }
+}
+
+.subtitle {
+    font-family: 'Cinzel', serif;
+    font-size: 16px;
+    color: #555;
+    letter-spacing: 8px;
+    margin-bottom: 6px;
+}
+
+.tagline {
+    font-size: 15px;
+    color: #666;
+    margin-bottom: 40px;
+}
+
+#start-btn, #restart-btn {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 20px;
+    padding: 14px 56px;
+    background: transparent;
+    border: 2px solid #7b2fbe;
+    color: #c8b88a;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.3s;
+    letter-spacing: 6px;
+}
+
+#start-btn:hover, #restart-btn:hover {
+    background: rgba(123, 47, 190, 0.2);
+    box-shadow: 0 0 25px rgba(123, 47, 190, 0.4);
+}
+
+#controls-hint {
+    margin-top: 30px;
+    font-size: 12px;
+    color: #444;
+    line-height: 1.8;
+}
+
+/* ---------- Game Over / Victory ---------- */
+
+#gameover-screen {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.88);
+    z-index: 100;
+}
+
+#gameover-screen h1 {
+    font-family: 'Cinzel', serif;
+    font-size: 52px;
+    color: #c00;
+    text-shadow: 0 0 20px rgba(200, 0, 0, 0.6);
+    margin-bottom: 16px;
+    letter-spacing: 6px;
+}
+
+#gameover-screen p {
+    font-size: 16px;
+    color: #888;
+    margin-bottom: 30px;
+    max-width: 480px;
+    text-align: center;
+    line-height: 1.8;
+}
+
+/* ---------- SAN pulse animation ---------- */
+
+@keyframes sanPulse {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; }
+}
+
+/* ---------- Utility ---------- */
+
+.hidden {
+    display: none !important;
+}
+
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); }
+::-webkit-scrollbar-thumb { background: #444; border-radius: 3px; }

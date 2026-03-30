@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>深渊之下 - 克苏鲁地牢探索</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="game-container">
+        <canvas id="game-canvas"></canvas>
+
+        <div id="san-overlay"></div>
+        <div id="damage-overlay"></div>
+
+        <div id="hud" class="hidden">
+            <div id="stats-panel">
+                <div id="level-display">Lv.1 调查员</div>
+                <div id="hp-bar" class="stat-bar">
+                    <div class="bar-fill hp-fill"></div>
+                    <span class="bar-text">HP: 20/20</span>
+                </div>
+                <div id="san-bar" class="stat-bar">
+                    <div class="bar-fill san-fill"></div>
+                    <span class="bar-text">SAN: 100/100</span>
+                </div>
+            </div>
+            <div id="minimap-container">
+                <canvas id="minimap-canvas" width="180" height="180"></canvas>
+            </div>
+        </div>
+
+        <div id="message-log" class="hidden">
+            <div id="message-content"></div>
+        </div>
+
+        <div id="combat-ui" class="hidden">
+            <div id="enemy-display">
+                <div id="enemy-name"></div>
+                <div id="enemy-hp-bar" class="stat-bar enemy-bar">
+                    <div class="bar-fill enemy-hp-fill"></div>
+                    <span class="bar-text" id="enemy-hp-text"></span>
+                </div>
+                <div id="enemy-desc"></div>
+            </div>
+            <div id="combat-bottom">
+                <div id="combat-log"></div>
+                <div id="combat-actions">
+                    <button class="combat-btn" data-action="attack">&#9876; 攻击</button>
+                    <button class="combat-btn" data-action="defend">&#128737; 防御</button>
+                    <button class="combat-btn" data-action="flee">&#127939; 逃跑</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="title-screen">
+            <div id="title-content">
+                <h1>深渊之下</h1>
+                <p class="subtitle">BENEATH THE ABYSS</p>
+                <p class="tagline">克苏鲁主题地牢探索</p>
+                <button id="start-btn">开 始 探 索</button>
+                <div id="controls-hint">
+                    <p>W/&#8593; 前进 &nbsp;|&nbsp; S/&#8595; 后退 &nbsp;|&nbsp; A/&#8592; 左转 &nbsp;|&nbsp; D/&#8594; 右转</p>
+                    <p>Q 左平移 &nbsp;|&nbsp; E 右平移</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="gameover-screen" class="hidden">
+            <h1 id="gameover-title"></h1>
+            <p id="gameover-text"></p>
+            <button id="restart-btn">重新开始</button>
+        </div>
+    </div>
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "./js/lib/three.module.js"
+        }
+    }
+    </script>
+    <script>
+    window.onerror = function(msg, src, line, col, err) {
+        var el = document.getElementById('title-content');
+        if (el) el.innerHTML += '<p style="color:#f44;font-size:13px;margin-top:20px">Error: ' + msg + '<br>(' + src + ':' + line + ')</p>';
+    };
+    window.addEventListener('unhandledrejection', function(e) {
+        var el = document.getElementById('title-content');
+        if (el) el.innerHTML += '<p style="color:#f44;font-size:13px;margin-top:20px">Load Error: ' + e.reason + '</p>';
+    });
+    </script>
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>
